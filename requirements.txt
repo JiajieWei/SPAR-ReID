@@ -1,0 +1,10 @@
+torch
+torchvision
+timm
+numpy
+Pillow
+yacs
+ftfy
+regex
+tqdm
+scipy

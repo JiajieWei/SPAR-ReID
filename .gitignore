@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+
+# Training runs / outputs / logs / feature caches
+runs/
+*.log
+*.npy
+features.pt
+
+# Weights / checkpoints (kept external)
+*.pth
+*.pt
+*.bin
+*.safetensors
+
+# MQAS-1000ID data (1.1 GB, 192,147 files; external asset, not tracked)
+MQAS-protocols/1000ID/
+
+# Local environment
+.venv/
+.env
+.DS_Store

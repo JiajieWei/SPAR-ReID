@@ -1,0 +1,74 @@
+MODEL:
+  NAME: 'ViT-B-16'
+  PRETRAIN_PATH: '/data/weijiajie/code/HDCL/CLIP-ReID/pretrained/ViT-B-16.pt'
+  METRIC_LOSS_TYPE: 'triplet'
+  NO_MARGIN: False
+  IF_LABELSMOOTH: 'on'
+  ID_LOSS_WEIGHT: 0.25
+  TRIPLET_LOSS_WEIGHT: 1.0
+  I2T_LOSS_WEIGHT: 1.0
+  STRIDE_SIZE: [16, 16]
+  SIE_CAMERA: True
+  SIE_VIEW: True
+INPUT:
+  SIZE_TRAIN: [256, 128]
+  SIZE_TEST: [256, 128]
+  PROB: 0.5
+  RE_PROB: 0.5
+  PADDING: 10
+  PIXEL_MEAN: [0.5, 0.5, 0.5]
+  PIXEL_STD: [0.5, 0.5, 0.5]
+DATASETS:
+  NAMES: 'WHU-MARS'
+  ROOT_DIR: '/data/weijiajie/code/HDCL/data'
+  # DIRECTORY: 'WHU-MARS-200ID'
+  DIRECTORY: 'WHU-MARS-1000'
+  MODALITIES: ['RGB', 'IR', 'Thermal']
+DATALOADER:
+  SAMPLER: 'softmax_triplet'
+  NUM_INSTANCE: 4
+  NUM_WORKERS: 8
+SOLVER:
+  SEED: 1234
+  MARGIN: 0.3
+  STAGE1:
+    IMS_PER_BATCH: 64
+    OPTIMIZER_NAME: 'Adam'
+    BASE_LR: 0.00035
+    WEIGHT_DECAY: 0.0001
+    WEIGHT_DECAY_BIAS: 0.0001
+    MAX_EPOCHS: 120
+    WARMUP_EPOCHS: 5
+    WARMUP_LR_INIT: 0.00001
+    LR_MIN: 0.000001
+    CHECKPOINT_PERIOD: 20
+    LOG_PERIOD: 100
+  STAGE2:
+    IMS_PER_BATCH: 64  # Per modality; PKM yields 192 images total.
+    OPTIMIZER_NAME: 'Adam'
+    BASE_LR: 0.000005
+    WEIGHT_DECAY: 0.0001
+    WEIGHT_DECAY_BIAS: 0.0001
+    BIAS_LR_FACTOR: 2
+    LARGE_FC_LR: False
+    MAX_EPOCHS: 60
+    WARMUP_METHOD: 'linear'
+    WARMUP_ITERS: 10  # Epochs: scheduler is advanced once per epoch, as upstream.
+    WARMUP_FACTOR: 0.1
+    STEPS: [30, 50]
+    GAMMA: 0.1
+    CHECKPOINT_PERIOD: 10
+    EVAL_PERIOD: 5
+    LOG_PERIOD: 50
+TEST:
+  IMS_PER_BATCH: 128
+  NECK_FEAT: 'before'
+  FEAT_NORM: 'yes'
+  RE_RANKING: False
+WHUMARS:
+  EVAL_CHUNK: 64
+  INITIAL_EVAL: True
+  SAVE_IMAGE_CACHE: False
+
+# python launch_whumars.py  --gpu 1  --dataset WHU-MARS-200ID  --workers 4
+# python launch_whumars.py  --gpu 1  --dataset WHU-MARS-1000  --workers 4
